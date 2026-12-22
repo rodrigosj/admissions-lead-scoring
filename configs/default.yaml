@@ -1,0 +1,62 @@
+# All runs are fully determined by this file. Change it, not the code.
+
+cohorts:
+  labeled: [2021, 2022, 2023, 2024, 2025]   # graduation years with a known outcome
+  score: 2026                               # cohort to score (outcome not yet known)
+  cutoff_month_day: [10, 15]                # every cohort is "photographed" on this date of its graduation year
+
+synthetic:
+  seed: 7
+  students_per_cohort: 6000
+  n_schools: 160
+  base_rate: 0.05            # share of students who enroll the year after graduating
+  frac_first_contact_after_cutoff: 0.18
+  cohort_drift: 0.12         # sd of the per-cohort shift in enrollment log-odds
+  effort_growth: 0.05        # admissions calls more every year (log-scale growth in call volume)
+
+evaluation:
+  test_cohorts: [2024, 2025] # each one is predicted from earlier cohorts only
+  train_window: 2            # number of cohorts used to fit; selection uses the window just before
+  top_k_fracs: [0.1, 0.2]    # call capacity scenarios, as a share of the cohort
+  selection_metric: average_precision
+  n_bootstrap: 1000
+  bootstrap_unit: school     # resample schools (clusters), not students
+  seed: 0
+
+models:
+  logit:
+    C: [0.03, 0.1, 0.3, 1.0]
+  hgb:
+    - {max_depth: 3, learning_rate: 0.05, max_iter: 200}
+    - {max_depth: 3, learning_rate: 0.1, max_iter: 100}
+    - {max_depth: 5, learning_rate: 0.05, max_iter: 150}
+
+prioritization:
+  weekly_capacity: 500       # new calls per week
+  band_cuts: [0.2, 0.6]      # top 20% = A, next 40% = B, rest = C
+
+crosswalk:
+  # Reviewed by hand after reading the REVIEW table. Keys and values are normalized.
+  aliases:
+    BUSINESS: BUSINESS ADMINISTRATION
+    BUSINESS ADMIN: BUSINESS ADMINISTRATION
+    ACCOUNTING: ACCOUNTING AND FINANCE
+    MARKETING: MARKETING AND ADVERTISING
+    DIGITAL MARKETING: MARKETING AND ADVERTISING
+    INTERNATIONAL BUSINESS: INTERNATIONAL TRADE
+    INDUSTRIAL ENGINEERING: INDUSTRIAL AND SYSTEMS ENGINEERING
+    SYSTEMS: COMPUTER SCIENCE
+    SOFTWARE ENGINEERING: COMPUTER SCIENCE
+    MECHATRONICS: MECHATRONICS AND ROBOTICS
+    GRAPHIC DESIGN: GRAPHIC AND DIGITAL DESIGN
+    COMMUNICATION: STRATEGIC COMMUNICATION
+  manual:
+    # programs the university does not offer: count as "outside", never guessed
+    MEDICINE: null
+    DENTISTRY: null
+    VETERINARY MEDICINE: null
+    AGRONOMY: null
+    NURSING: null
+    AVIATION: null
+    MUSIC: null
+    BIOCHEMISTRY: null
