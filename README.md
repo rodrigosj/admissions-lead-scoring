@@ -135,7 +135,9 @@ Lo que muestra: corte de fecha idéntico para cada cohorte y probado con tests, 
 variable objetivo nunca se usa como feature, validación temporal, selección del modelo
 en una cohorte de validación y nunca en la de prueba, intervalos de confianza por
 bootstrap remuestreando colegios, comparación pareada contra líneas base simples y una
-prueba de fuga que muestra cuánto se inflarían las métricas sin el corte. En los datos
+prueba de fuga que muestra cuánto se inflarían las métricas sin el corte: con el mismo
+modelo, el average precision sube de 0,14 a 0,69 y el AUC de 0,73 a 0,96 si se usan
+contactos posteriores a la fecha de corte. En los datos
 sintéticos, llamar al 20% superior de la lista alcanza a la mitad de los que se
 inscriben (2,6 veces más que al azar).
 
