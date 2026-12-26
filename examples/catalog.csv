@@ -1,0 +1,21 @@
+program,faculty,active
+Business Administration,Business,Y
+Accounting and Finance,Business,Y
+Marketing and Advertising,Business,Y
+International Trade,Business,Y
+Economics,Business,Y
+Industrial and Systems Engineering,Engineering,Y
+Computer Science,Engineering,Y
+Civil Engineering,Engineering,Y
+Electronic Engineering,Engineering,Y
+Mechatronics and Robotics,Engineering,Y
+Architecture,Design and Architecture,Y
+Graphic and Digital Design,Design and Architecture,Y
+Interior Design,Design and Architecture,Y
+Strategic Communication,Communication and Humanities,Y
+Psychology,Communication and Humanities,Y
+Journalism,Communication and Humanities,Y
+Law,Law and Social Sciences,Y
+Political Science and Public Policy,Law and Social Sciences,Y
+Graphic and Advertising Design,Design and Architecture,N
+Telecommunications Engineering,Engineering,N

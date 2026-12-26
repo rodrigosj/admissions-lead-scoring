@@ -32,11 +32,44 @@ The synthetic generator deliberately plants post-cutoff confirmation calls for s
 who later enroll. A pipeline that ignores the cutoff therefore looks spectacular, and
 the backtest report shows by how much (see *Leakage check* below).
 
+## The data
+
+The full synthetic dataset is **not stored in the repository**: it is generated from a
+fixed seed, so `admissions-scoring generate` always writes the same files to
+`data/synthetic/` (about 138,000 contacts for 35,000 students in six cohorts).
+
+To see what it looks like without running anything, open
+[`examples/sample_events.csv`](examples/sample_events.csv): every contact of 100
+students of the 2025 cohort (463 rows), plus the program catalog in
+[`examples/catalog.csv`](examples/catalog.csv). The sample over-represents students who
+enroll (20 of 100) so both outcomes appear; in the full data they are about 5%. A test
+checks that the committed sample matches what the generator produces.
+
+One row per contact with a prospect:
+
+| Column | Meaning |
+|---|---|
+| `student_id` | Synthetic student id |
+| `event_date` | Date of the contact |
+| `grad_year` | Year the student finishes high school (the cohort) |
+| `source` | How the student entered the CRM (school visit, web form, app, fair) |
+| `school_id` | Synthetic school id |
+| `contact_type` | `CALL` or `ACTIVITY` (open day, campus tour, workshop...) |
+| `activity_name` | Which activity, for `ACTIVITY` rows |
+| `call_outcome` | `REACHED`, `NO_ANSWER` or `WRONG_NUMBER`, for `CALL` rows |
+| `program_choice_1..3` | Programs the student said they want, typed as free text (typos, informal names) |
+| `university_choice_1..2` | First and second choice of university |
+| `abroad_choice` | Country, if the student plans to study abroad |
+| `enrollment_id` | `<entry year>-<number>` if the student enrolled. **Target only** |
+| `enrolled_program` | Program the student enrolled in. **Target only** |
+
+The two target-only columns build `y` and never reach the features.
+
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
-make test          # 23 tests, ~15 s
+make test          # 24 tests, ~25 s
 make all           # generate data, backtest (writes reports/), score the open cohort
 ```
 
@@ -47,6 +80,7 @@ bootstrap settings, call capacity). `configs/smoke.yaml` is a small version used
 admissions-scoring generate     # data/synthetic/events.csv.gz, catalog.csv.gz
 admissions-scoring backtest     # reports/backtest_summary.md + CSVs
 admissions-scoring score        # reports/call_list_2026.csv
+admissions-scoring sample       # examples/ (the browsable sample)
 ```
 
 ## Method
@@ -110,6 +144,7 @@ forecasts from this model need recalibration on the latest cohort.
 
 ```
 configs/                 default.yaml (full run), smoke.yaml (CI)
+examples/                small sample of the synthetic data, for browsing
 src/admissions_scoring/
   synthetic.py           synthetic contact log with drift and leakage bait
   cleaning.py            text normalization, event cleaning, target
@@ -137,8 +172,10 @@ en una cohorte de validación y nunca en la de prueba, intervalos de confianza p
 bootstrap remuestreando colegios, comparación pareada contra líneas base simples y una
 prueba de fuga que muestra cuánto se inflarían las métricas sin el corte: con el mismo
 modelo, el average precision sube de 0,14 a 0,69 y el AUC de 0,73 a 0,96 si se usan
-contactos posteriores a la fecha de corte. En los datos
-sintéticos, llamar al 20% superior de la lista alcanza a la mitad de los que se
+contactos posteriores a la fecha de corte. Los datos
+sintéticos se generan con una semilla fija (`admissions-scoring generate`); una muestra
+de 100 estudiantes está en `examples/sample_events.csv`. En esos datos, llamar al 20%
+superior de la lista alcanza a la mitad de los que se
 inscriben (2,6 veces más que al azar).
 
 ## License

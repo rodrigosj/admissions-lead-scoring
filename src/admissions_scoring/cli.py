@@ -39,6 +39,15 @@ def cmd_generate(cfg: Config, args: argparse.Namespace) -> None:
     )
 
 
+EXAMPLES = Path("examples")
+
+
+def cmd_sample(cfg: Config, args: argparse.Namespace) -> None:
+    """Write a small, browsable sample of the synthetic data to examples/."""
+    smp = synthetic.write_examples(cfg, EXAMPLES)
+    log.info("wrote %s contacts of %s students to %s", len(smp), smp[S.STUDENT].nunique(), EXAMPLES)
+
+
 def cmd_backtest(cfg: Config, args: argparse.Namespace) -> None:
     raw, catalog = _load(args.data)
     prep = pipeline.prepare(cfg, raw, catalog)
@@ -90,10 +99,12 @@ def main(argv: list[str] | None = None) -> None:
     bt = sub.add_parser("backtest", help="temporal backtest with bootstrap intervals")
     bt.add_argument("--skip-leakage-check", action="store_true")
     sub.add_parser("score", help="score the open cohort and write a call list")
+    sub.add_parser("sample", help="write a small browsable sample to examples/")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(message)s")
     cfg = Config.load(args.config)
-    {"generate": cmd_generate, "backtest": cmd_backtest, "score": cmd_score}[args.command](cfg, args)
+    commands = {"generate": cmd_generate, "backtest": cmd_backtest, "score": cmd_score, "sample": cmd_sample}
+    commands[args.command](cfg, args)
 
 
 if __name__ == "__main__":

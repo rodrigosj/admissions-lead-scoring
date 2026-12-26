@@ -18,6 +18,8 @@ Two properties matter for evaluation and are built in on purpose:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -313,3 +315,31 @@ def generate(cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
     events = pd.concat(frames, ignore_index=True)
     events = events.sort_values([S.STUDENT, S.DATE], kind="stable").reset_index(drop=True)
     return events[S.RAW_COLUMNS], catalog()
+
+
+def sample(
+    events: pd.DataFrame, cohort: int, n_enrolled: int = 20, n_other: int = 80, seed: int = 0
+) -> pd.DataFrame:
+    """Every contact of a few students of one cohort, to see the data without running any code.
+
+    Students who enroll are over-sampled (``n_enrolled`` of them) so the sample shows both outcomes; the
+    real share of enrollees is about 5%.
+    """
+    d = events[events[S.GRAD_YEAR] == cohort]
+    entry = d[S.ENROLLMENT_ID].astype("string").str[:4]
+    y = (entry == str(cohort + 1)).fillna(False).astype(bool).groupby(d[S.STUDENT]).max()
+    rng = np.random.default_rng(seed)
+    pos = rng.choice(y.index[y].to_numpy(), size=min(n_enrolled, int(y.sum())), replace=False)
+    neg = rng.choice(y.index[~y].to_numpy(), size=min(n_other, int((~y).sum())), replace=False)
+    keep = set(pos) | set(neg)
+    return d[d[S.STUDENT].isin(keep)].sort_values([S.STUDENT, S.DATE], kind="stable").reset_index(drop=True)
+
+
+def write_examples(cfg: Config, out_dir: Path) -> pd.DataFrame:
+    """Write ``sample_events.csv`` and ``catalog.csv``: the browsable sample shown in the README."""
+    events, cat = generate(cfg)
+    smp = sample(events, cfg.evaluation.test_cohorts[-1])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    smp.to_csv(out_dir / "sample_events.csv", index=False, date_format="%Y-%m-%d")
+    cat.to_csv(out_dir / "catalog.csv", index=False)
+    return smp

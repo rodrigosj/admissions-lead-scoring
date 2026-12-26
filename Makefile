@@ -1,4 +1,4 @@
-.PHONY: install test lint data backtest score all
+.PHONY: install test lint data backtest score sample all
 
 install:
 	pip install -e ".[dev]"
@@ -17,5 +17,8 @@ backtest:
 
 score:
 	admissions-scoring score
+
+sample:
+	admissions-scoring sample
 
 all: data backtest score
